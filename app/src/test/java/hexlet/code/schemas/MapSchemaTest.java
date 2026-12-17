@@ -120,4 +120,32 @@ class MapSchemaTest {
 
     assertFalse(schema.isValid(human));
   }
+
+  @Test
+  void testShapeWithAdditionalConstraints() {
+    var schema = validator.map();
+
+    Map<String, BaseSchema<String>> schemas = new HashMap<>();
+    schemas.put("firstName", validator.string().required().contains("Jo"));
+    schemas.put("lastName", validator.string().required().minLength(3));
+
+    schema.shape(schemas);
+
+    Map<String, String> validData = new HashMap<>();
+    validData.put("firstName", "John");
+    validData.put("lastName", "Smith");
+
+    assertTrue(schema.isValid(validData));
+
+    Map<String, String> invalidData = new HashMap<>();
+    invalidData.put("firstName", "Anna");
+    invalidData.put("lastName", "Smith");
+
+    assertFalse(schema.isValid(invalidData));
+
+    invalidData.put("firstName", "John");
+    invalidData.put("lastName", "Li");
+
+    assertFalse(schema.isValid(invalidData));
+  }
 }
